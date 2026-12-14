@@ -43,6 +43,9 @@ npm run dev
 
 Build: `npm run build`
 
+End-to-end check (Playwright, Chromium): `npm run build && npx playwright install --with-deps chromium && npm run test:e2e`.
+Set `E2E_BASE_URL` to run the same spec against a deployed site. CI runs it on every PR; dated results are in `docs/PRODUCTION_CHECKS.md`.
+
 ## Launch stance
 
 This is a launchable **web product** with a licensed demo catalog. To conquer a market you still need:

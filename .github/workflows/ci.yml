@@ -1,0 +1,63 @@
+name: CI
+
+# Gate for the manosli+ web app (v4/app): install, typecheck+build, the
+# verifier scripts, and the Playwright end-to-end check (play, like, persist,
+# studio) against a local `vite preview` of the build. No secrets are used;
+# the E2E runs in local-storage mode and never touches the account-sync API.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-e2e:
+    name: build, verify, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: v4/app
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The repository has no lockfile; mirror the install command in
+      # v4/app/vercel.json so CI builds what Vercel builds.
+      - name: Install dependencies
+        run: npm install --package-lock=false --legacy-peer-deps --registry=https://registry.npmjs.org
+
+      - name: Build (tsc -b && vite build)
+        run: npm run build
+
+      - name: Verifier scripts (v4/verifier)
+        run: bash ../verifier/run.sh "$PWD"
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end (local vite preview)
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            v4/app/playwright-report/
+            v4/app/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

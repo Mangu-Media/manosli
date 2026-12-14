@@ -11,3 +11,4 @@
 - v8 (2026-07-21): final packages — analytics view, search incl. uploads + ranking, install prompt, media-session seek/position.
 - v9 (2026-07-21): Artist Studio — /studio route, upload mgmt, per-track analytics, royalty transparency tied to ledger.
 - v10 (2026-07-22): artist public profiles — /artist/:id route, discography, follow/support, player+studio wiring.
+- (note 2026-12-14) `run.sh` runs the live set (v2, v3, v4, v5, v7, v8, v9, v10) in one go; CI calls it. Browser-level proof now lives in `app/e2e/` (Playwright) with dated results in `../../docs/PRODUCTION_CHECKS.md`.
